@@ -52,3 +52,7 @@ function decodeAny(code){ try{ const b=code.replace(/-/g,"+").replace(/_/g,"/");
 /* 견적서: {p:플랜, it:[{n:항목,a:금액(원),m:메모}], inc:포함, exc:불포함, vd:유효기한, nt:고객에게 한마디, dt:발행일} */
 function decodeQuote(code){ const q=decodeAny(code); if(!q||!q.p||!R[q.p.r]) return null; if(!WHO[q.p.w]) q.p.w="couple"; q.it=(q.it||[]).filter(x=>x&&x.n); return q; }
 function quoteTotal(q){ return q.it.reduce((a,b)=>a+(+b.a||0),0); }
+/* 12-04 사용자 「크루즈플래너에 예상 예산도 넣게」 — s.bud = 만원 · s.bt = "p"(1인) / "t"(전체) */
+function budTotal(s){ const b=+s.bud||0; if(!b) return 0; return s.bt==="t"? b : b*((s.a||0)+(s.k||0)); }
+function budText(s){ const b=+s.bud||0; if(!b) return ""; const pax=(s.a||0)+(s.k||0); return s.bt==="t"? "전체 "+man(b)+(pax>1?" (1인 약 "+man(b/pax)+")":"") : "1인 "+man(b)+(pax>1?" (전체 약 "+man(b*pax)+")":""); }
+function budFit(s,cc){ const t=budTotal(s); if(!t) return null; if(cc.hi<=t) return {k:"in",msg:"예상 경비가 예산 안에 들어와요"}; if(cc.lo<=t) return {k:"mid",msg:"예상 범위가 예산에 걸쳐 있어요 — 객실·옵션으로 맞출 수 있어요"}; return {k:"over",msg:"예상 경비가 예산보다 약 "+man(cc.lo-t)+" 많아요 — 상담 때 맞춰 드릴게요"}; }

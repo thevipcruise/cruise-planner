@@ -241,6 +241,10 @@ function viewBuild(rid, step, q){
   }
   if(step===4){
     body=`<div class="box"><h3>있으면 좋은 선택 옵션</h3>${Object.entries(EXTRAS).map(([k,e])=>`<div class="row"><div>${e.n}<small>${e.d}</small></div><button class="toggle ${st.x[k]?"on":""}" data-act="x" data-v="${k}" aria-label="${e.n}"></button></div>`).join("")}</div>
+    <div class="box"><h3>예상 예산 <small style="font-weight:400;color:var(--mute);font-size:12px">· 선택 · 상담 때 이 안에서 맞춰 드려요</small></h3>
+      <div class="seg" style="margin-bottom:8px;grid-template-columns:1fr 1fr"><button class="${st.bt!=="t"?"on":""}" data-act="bt" data-v="p">1인 기준</button><button class="${st.bt==="t"?"on":""}" data-act="bt" data-v="t">전체 기준</button></div>
+      <div style="display:flex;align-items:center;gap:8px"><input type="text" inputmode="numeric" maxlength="6" data-act="bud" value="${st.bud||""}" placeholder="예: 300" style="flex:1"><span>만원</span></div>
+      <p id="budHint" style="font-size:12px;color:var(--teal);margin-top:8px">${budHintHtml()}</p></div>
     <div class="box"><h3>플랜 이름</h3><input type="text" maxlength="30" data-act="nm" value="${esc(st.nm)}" placeholder="예: OO고 32회 동창 크루즈 · 엄마 칠순 크루즈"></div>`;
   }
   const cc=calc(st);
@@ -254,6 +258,7 @@ function viewBuild(rid, step, q){
     ${step<STEPS.length? `<a class="btn pri" href="#/build/${rid}/${step+1}">다음 ›</a>` : `<button class="btn pri" id="finish">플랜 완성 ›</button>`}</div></div>`;
   bindBuild(rid, step);
 }
+function budHintHtml(){ if(!st.bud) return "적어 주시면 그 예산 안에서 객실·항공·투어를 골라 드려요."; const f=budFit(st,calc(st)); return esc(budText(st))+(f? " · "+esc(f.msg):""); }
 function stepper(k,label,sub,min,max){
   return `<div class="row"><div>${label}<small>${sub}</small></div><div class="stepper"><button data-act="dec" data-k="${k}" data-min="${min}" aria-label="${label} 줄이기">−</button><b>${st[k]}</b><button data-act="inc" data-k="${k}" data-max="${max}" aria-label="${label} 늘리기">+</button></div></div>`;
 }
@@ -263,9 +268,11 @@ function bindBuild(rid, step){
     const a=el.dataset.act;
     if(a==="ap"){ el.onchange=()=>{ st.ap=el.value; rerender(); }; return; }
     if(a==="nm"){ el.oninput=()=>{ st.nm=el.value; }; return; }
+    if(a==="bud"){ el.oninput=()=>{ const v=el.value.replace(/[^0-9]/g,""); if(v!==el.value) el.value=v; st.bud=v? +v : 0; const h=document.getElementById("budHint"); if(h) h.innerHTML=budHintHtml(); }; return; }
     el.onclick=()=>{
       if(a==="who"){ st.w=el.dataset.v; st.a=WHO[st.w].a; st.k=WHO[st.w].k; }
       if(a==="req"){ st.req=st.req||[]; const v=el.dataset.v, i=st.req.indexOf(v); if(i>=0) st.req.splice(i,1); else st.req.push(v); }
+      if(a==="bt") st.bt=el.dataset.v;
       if(a==="m") st.m=el.dataset.v;
       if(a==="cab") st.cab=el.dataset.v;
       if(a==="fl") st.fl=st.fl?0:1;
@@ -299,7 +306,7 @@ function viewPlan(shared){
       <h2>${esc(planTitle(s))}</h2>
       <div class="meta">${esc(r.line)} ${esc(r.ship)} · ${monthLabel(s.m)} · 총 ${total}일<br>${WHO[s.w].e} ${esc(WHO[s.w].n)} · 성인 ${s.a}${s.k?` · 어린이 ${s.k}`:""} · ${CABINS[s.cab].n}</div>
       <div class="route">${routeLine(r)}</div>
-      <div class="tot"><div><small>총 예상 경비 (참고용 범위)</small><b>${rng(cc.lo,cc.hi)}</b><small>1인 약 ${rng(cc.per[0],cc.per[1])}</small></div><div class="by">크루즈마스터<br>스칼렛</div></div>
+      <div class="tot"><div><small>총 예상 경비 (참고용 범위)</small><b>${rng(cc.lo,cc.hi)}</b><small>1인 약 ${rng(cc.per[0],cc.per[1])}</small>${s.bud? `<small>내 예산 ${esc(budText(s))}</small>`:""}</div><div class="by">크루즈마스터<br>스칼렛</div></div>
     </div>
   </div>
 
@@ -320,6 +327,7 @@ function viewPlan(shared){
   <section class="sec"><h2>예상 경비</h2><p class="lead">${cc.pax}명 기준 · 단위 만원 · 참고용 범위</p>
     <div class="box" style="margin:0"><div class="bud">${cc.items.map(i=>`<div class="bi"><div class="t"><span>${i.name}<small>${esc(i.sub)}</small></span><span>${rng(i.lo,i.hi)}</span></div><div class="b"><span style="width:${Math.max(4,i.hi/maxHi*100)}%"></span></div></div>`).join("")}</div>
     <div class="total"><span>합계</span><b>${rng(cc.lo,cc.hi)}</b></div></div>
+    ${s.bud? (()=>{ const f=budFit(s,cc); return `<div class="note" style="margin:12px 0">💰 <b>내 예산</b> ${esc(budText(s))}<br>${esc(f.msg)}</div>`; })() : ""}
     <div class="note" style="margin:12px 0">이 금액은 ${PRICE_BASIS}을 바탕으로 계산한 <b>추정 범위</b>이며 실제 판매가·예약 가능 여부가 아니에요. 환율·출발일·객실 위치·프로모션에 따라 달라지고, 비자·여행자보험·개인 쇼핑은 포함하지 않았어요.</div>
   </section>
   ${footer()}`;
@@ -342,6 +350,7 @@ function summaryText(){
     `· 모임: ${WHO[s.w].n} / 성인 ${s.a}${s.k?`, 어린이 ${s.k}`:""}`, `· 객실: ${CABINS[s.cab].n}`,
     ...((s.req&&s.req.length)? [`· 요청사항: ${s.req.join(", ")}`]:[]),
     `· 항공: ${s.fl? (r.fly? AIRPORTS[s.ap]+" 출발":"부산항 교통 포함") : "불필요"} / 호텔: 승선 전 ${s.pre}박, 하선 후 ${s.post}박`,
+    ...(s.bud? [`· 예상 예산: ${budText(s)}`]:[]),
     `· 플래너 예상: ${rng(cc.lo,cc.hi)}`, `· 플랜 보기: ${shareUrl()}`].join("\n");
 }
 function copy(text, msg){
