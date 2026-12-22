@@ -575,7 +575,7 @@ function viewQuote(Q){
     <div class="ph"><img src="${r.img||REGIONS[r.rg].img}" alt=""></div>
     <div class="in"><span class="mark">ÉCLAT PASSAGE · QUOTATION</span>
       <h2>${esc(planTitle(s))}</h2>
-      <div class="meta">${esc(r.t)} · ${esc(r.line)} ${esc(r.ship)}<br>${monthLabel(s.m)} · ${WHO[s.w].e} ${esc(WHO[s.w].n)} · 성인 ${s.a}${s.k?` · 어린이 ${s.k}`:""} · ${CABINS[s.cab].n}</div>
+      <div class="meta">${esc(r.t)} · ${esc(r.line)} ${esc(r.ship)}<br>${s.dd? s.dd.slice(0,4)+"년 "+ymdLabel(s.dd)+" 승선":monthLabel(s.m)} · ${WHO[s.w].e} ${esc(WHO[s.w].n)} · 성인 ${s.a}${s.k?` · 어린이 ${s.k}`:""} · ${CABINS[s.cab].n}</div>
       <div class="tot"><div><small>스칼렛 견적 합계</small><b>${won(tot)}</b><small>1인 약 ${won(tot/pax)}</small></div><div class="by">크루즈마스터<br>스칼렛</div></div>
     </div>
   </div>
