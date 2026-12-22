@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>크루즈 플래너 · 크루즈마스터 스칼렛</title>
-<meta name="description" content="크루즈를 둘러보고 항공·호텔·기항지 투어까지 내 손으로 짜 보는 무료 크루즈 플래너. 예상 경비를 바로 확인하고, 완성한 플랜은 크루즈마스터 스칼렛에게 상담받으세요.">
+<meta name="description" content="집에서 나서는 시간부터 항공·호텔·기항지, 다시 집에 돌아오는 시간까지 실수 없이 짜 보는 무료 크루즈 플래너. 예상 경비를 확인하고, 완성한 플랜은 크루즈마스터 스칼렛에게 상담받으세요.">
 <meta property="og:title" content="우리 모임 크루즈, 직접 그려 보세요 · 스칼렛의 크루즈 플래너">
 <meta property="og:description" content="부부동반·동창·회사·동호회 크루즈. 일정·항공·호텔·기항지와 예상 경비까지 3분 만에.">
 <meta property="og:image" content="https://thevipcruise.github.io/cruise-planner/img/og.jpg">
@@ -29,7 +29,8 @@
 
 <nav class="tabbar" aria-label="메뉴">
   <a href="#/" data-tab="home"><i>⌂</i>홈</a>
-  <a href="#/explore" data-tab="explore"><i>⚓</i>둘러보기</a>
+  <a href="#/explore" data-tab="explore"><i>🚢</i>둘러보기</a>
+  <a href="#/ports" data-tab="ports"><i>⚓</i>기항지</a>
   <a href="#/saved" data-tab="saved"><i>☰</i>내 플랜</a>
   <a href="https://pf.kakao.com/_yrixbX/chat" target="_blank" rel="noopener"><i>✉</i>상담</a>
 </nav>
@@ -37,8 +38,14 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="vendor/lz-string.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/suncalc.js"></script>
 <script src="data.js"></script>
+<script src="ports.js"></script>
+<script src="mapdata.js"></script>
 <script src="core.js"></script>
+<script src="trip.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
