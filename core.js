@@ -33,7 +33,9 @@ function clean(s){
   Object.entries(s.tours||{}).forEach(([i,t])=>{ const c=(o.days||R[o.r].days)[+i]; if(+i>0 && +i<n-1 && c!=="-" && !PORTS[c].cruising && _own(TOUR_TYPES,t)) o.tours[+i]=t; });
   Object.keys(s.x||{}).forEach(k=>{ if(_own(EXTRAS,k) && s.x[k]) o.x[k]=1; });
   if(_ymd(s.dd)){ o.dd=s.dd; o.m=s.dd.slice(0,7); }
-  if(_hm(s.bt)) o.bt=s.bt; if(_hm(s.dt)) o.dt=s.dt;
+  if(_hm(s.bo)) o.bo=s.bo;  // 승선 마감 (bt 는 예산 기준: p=1인, t=전체)
+  if(_num(s.bud,0,999999,0)){ o.bud=_num(s.bud,0,999999,0); o.bt=s.bt==="t"?"t":"p"; }
+  if(_hm(s.dt)) o.dt=s.dt;
   Object.entries(s.tm||{}).forEach(([i,v])=>{ if(+i>0 && +i<n-1 && Array.isArray(v) && (_hm(v[0])||_hm(v[1]))) (o.tm=o.tm||{})[+i]=[_hm(v[0]),_hm(v[1])]; });
   if(Array.isArray(s.g)) o.g=s.g.slice(0,20).map(p=>({ nm:_str(p.nm,20), n:_num(p.n,1,80,1), hm:_str(p.hm,30), md:_own(MOVES,p.md)? p.md:"", mv:_num(p.mv,0,720,0),
     ap:_own(AIRPORTS,p.ap)? p.ap:"ICN", f1:_flight(p.f1), f2:_flight(p.f2), tr:_num(p.tr,0,600,0), h1:_str(p.h1,40), h2:_str(p.h2,40), nt:_str(p.nt,200) }));
@@ -89,3 +91,7 @@ function decodeAny(code){ try{ const b=code.replace(/-/g,"+").replace(/_/g,"/");
 /* 견적서: {p:플랜, it:[{n:항목,a:금액(원),m:메모}], inc:포함, exc:불포함, vd:유효기한, nt:고객에게 한마디, dt:발행일} */
 function decodeQuote(code){ const q=decodeAny(code); if(!q||!q.p) return null; q.p=clean(q.p); if(!q.p) return null; q.it=(Array.isArray(q.it)?q.it:[]).filter(x=>x&&x.n); return q; }
 function quoteTotal(q){ return q.it.reduce((a,b)=>a+(+b.a||0),0); }
+/* 12-04 사용자 「크루즈플래너에 예상 예산도 넣게」 — s.bud = 만원 · s.bt = "p"(1인) / "t"(전체) */
+function budTotal(s){ const b=+s.bud||0; if(!b) return 0; return s.bt==="t"? b : b*((s.a||0)+(s.k||0)); }
+function budText(s){ const b=+s.bud||0; if(!b) return ""; const pax=(s.a||0)+(s.k||0); return s.bt==="t"? "전체 "+man(b)+(pax>1?" (1인 약 "+man(b/pax)+")":"") : "1인 "+man(b)+(pax>1?" (전체 약 "+man(b*pax)+")":""); }
+function budFit(s,cc){ const t=budTotal(s); if(!t) return null; if(cc.hi<=t) return {k:"in",msg:"예상 경비가 예산 안에 들어와요"}; if(cc.lo<=t) return {k:"mid",msg:"예상 범위가 예산에 걸쳐 있어요 — 객실·옵션으로 맞출 수 있어요"}; return {k:"over",msg:"예상 경비가 예산보다 약 "+man(cc.lo-t)+" 많아요 — 상담 때 맞춰 드릴게요"}; }

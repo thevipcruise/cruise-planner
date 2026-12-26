@@ -73,7 +73,7 @@ function buildTrip(s, g){
   const add=(o)=>{ const off=o.m!==undefined && o.m!==null? Math.floor(o.m/1440) : o.off; day(off).ev.push({...o, off, t:(o.m!==undefined&&o.m!==null)? hm(o.m):"" }); };
   const home=g.hm||"집", mv=g.mv||0, mvT=(g.md? MOVES[g.md]:"")+(mv? (g.md?" · ":"")+"약 "+dur(mv):""), tr=g.tr||(HOME_AIR[D[0]]||[0,90])[1], trL=(HOME_AIR[D[end]]||[0,90])[1];
   const flyOut=F.out!==undefined, flyBack=F.back!==undefined;
-  const bm=toMin(s.bt||EX.board), goal=s.bt? bm-LEAD.port : bm; // 티켓 시간을 적었으면 1시간 먼저, 안 적었으면 14시 목표
+  const bm=toMin(s.bo||EX.board), goal=s.bo? bm-LEAD.port : bm; // 티켓 시간을 적었으면 1시간 먼저, 안 적었으면 14시 목표
   /* 1) 집 → 배가 있는 도시 */
   if(flyOut){
     const f=g.f1, ap=AIRPORTS[g.ap];
@@ -90,12 +90,12 @@ function buildTrip(s, g){
   }
   if(!flyOut){
     if(F.pre>0){ add({off:-F.pre, k:"home", b:`${home}에서 ${n0}(으)로 출발`, p:mvT? mvT+" 걸려요.":"가는 방법과 걸리는 시간을 적어 주세요.", todo:!mv}); add({off:-F.pre, k:"hotel", b:`${n0} 호텔 ${g.h1? "· "+g.h1:"체크인"}`, p:"", todo:!g.h1}); }
-    else add({m: goal-mv-LEAD.homeSpare, k:"home", key:1, b:`${home}에서 출발`, p:`${n0} 크루즈터미널까지 ${mvT||"이동"}. ${LEAD.homeSpare}분 더 여유 있게 잡았어요.`, tz:SEOUL, ex:!s.bt||!mv, todo:!mv});
+    else add({m: goal-mv-LEAD.homeSpare, k:"home", key:1, b:`${home}에서 출발`, p:`${n0} 크루즈터미널까지 ${mvT||"이동"}. ${LEAD.homeSpare}분 더 여유 있게 잡았어요.`, tz:SEOUL, ex:!s.bo||!mv, todo:!mv});
   }
   for(let o=-(F.pre-1); o<0; o++) add({off:o, k:"free", b:`${n0} 자유 시간`, p:P0.see? "가 볼 곳: "+P0.see.slice(0,3).join(", "):""});
   /* 2) 승선 */
-  if(F.pre>0) add({m:goal-60, k:"move", b:"호텔에서 나와 항구로", p:"승선권에 적힌 터미널 이름을 기사님께 그대로 보여 주세요. 항구가 여러 곳인 도시가 많아요.", tz:P0.tz, ex:!s.bt});
-  add({m:goal, k:"ship", key:1, b:`${n0} 크루즈터미널 도착`, p:(s.bt? `승선 마감 ${s.bt}보다 1시간 먼저예요. `:"보통 이 시간까지 오시면 여유 있어요. 티켓 시간을 적어 주세요. ")+"큰 짐에 방 번호표를 달아 맡기고 → 여권과 승선권을 보여 주고 → 배에 타요.", tz:P0.tz, ex:!s.bt});
+  if(F.pre>0) add({m:goal-60, k:"move", b:"호텔에서 나와 항구로", p:"승선권에 적힌 터미널 이름을 기사님께 그대로 보여 주세요. 항구가 여러 곳인 도시가 많아요.", tz:P0.tz, ex:!s.bo});
+  add({m:goal, k:"ship", key:1, b:`${n0} 크루즈터미널 도착`, p:(s.bo? `승선 마감 ${s.bo}보다 1시간 먼저예요. `:"보통 이 시간까지 오시면 여유 있어요. 티켓 시간을 적어 주세요. ")+"큰 짐에 방 번호표를 달아 맡기고 → 여권과 승선권을 보여 주고 → 배에 타요.", tz:P0.tz, ex:!s.bo});
   add({off:0, k:"ship", b:"안전 교육 받기", p:"배에 타면 가장 먼저, 방 번호표나 앱에 적힌 비상 집합 장소에 꼭 들러요. 그다음 식사와 배 구경."});
   /* 3) 항해 */
   for(let i=1;i<=end;i++){
@@ -150,7 +150,7 @@ function checkTrip(s, g){
   /* 집에서 나가기 */
   if(!g.hm || !g.mv) add("todo","어디서 출발하는지, 얼마나 걸리는지 적어 주세요","집에서 나갈 시간과 집에 돌아오는 시간을 계산해 드려요.",3);
   /* 가는 비행기 */
-  const bm=toMin(s.bt||EX.board), tr=g.tr||(HOME_AIR[D[0]]||[0,90])[1];
+  const bm=toMin(s.bo||EX.board), tr=g.tr||(HOME_AIR[D[0]]||[0,90])[1];
   const flightLen=(f,o1,z1,o2,z2)=>{ const base=s.dd||today; return (utcOf(base,o2*1440+toMin(f.a),z2)-utcOf(base,o1*1440+toMin(f.t),z1))/6e4; };
   if(F.out!==undefined){ const f=g.f1;
     if(!f.t||!f.a) add("todo","가는 비행기 시간을 적어 주세요","출발과 도착 시간을 항공권 그대로 적으면 돼요.",3);
@@ -159,14 +159,14 @@ function checkTrip(s, g){
     if(F.pre<0) add("err","배가 떠난 뒤에 도착하는 비행기예요","비행기 날짜나 배 타는 날짜를 고쳐 주세요.",3);
     else if(F.pre===0){
       if(f.a){ const ready=toMin(f.a)+LEAD.immig+tr;
-        if(ready>bm) add("err","이 비행기로는 배를 놓칠 수 있어요",`도착 ${f.a} → 입국 심사와 짐 ${dur(LEAD.immig)} → 이동 ${dur(tr)}이면 항구에 ${hm(ready)}쯤이에요. ${s.bt? "승선 마감 "+s.bt : "보통 권하는 "+EX.board}보다 늦어요. 하루 먼저 가는 비행기를 권해요.`,3);
+        if(ready>bm) add("err","이 비행기로는 배를 놓칠 수 있어요",`도착 ${f.a} → 입국 심사와 짐 ${dur(LEAD.immig)} → 이동 ${dur(tr)}이면 항구에 ${hm(ready)}쯤이에요. ${s.bo? "승선 마감 "+s.bo : "보통 권하는 "+EX.board}보다 늦어요. 하루 먼저 가는 비행기를 권해요.`,3);
         else add("warn","배 타는 날 도착하는 비행기예요",`계산으로는 ${hm(ready)}쯤 항구에 닿지만, 비행기가 늦어지면 배는 기다려 주지 않아요. 전날 도착이 안전해요.`,3); }
       else add("warn","승선 전날 도착을 권해요","당일 도착은 비행기가 조금만 늦어도 배를 놓쳐요.",3);
     } else { add("ok",`배 타기 ${F.pre}일 전에 도착해요`,"비행기가 늦어져도 여유가 있어요."); if(!g.h1) add("todo",`${portName(D[0])} 호텔 이름을 적어 주세요`,`${F.pre}박 묵어요.`,3); }
-  } else if(F.pre===0 && g.mv){ const lv=(s.bt? bm-LEAD.port:bm)-g.mv-LEAD.homeSpare; if(lv<5*60) add("warn","새벽에 집에서 나가야 해요",`${hm(lv)}쯤이에요. 전날 ${portName(D[0])}에서 1박하면 편해요.`,3); }
+  } else if(F.pre===0 && g.mv){ const lv=(s.bo? bm-LEAD.port:bm)-g.mv-LEAD.homeSpare; if(lv<5*60) add("warn","새벽에 집에서 나가야 해요",`${hm(lv)}쯤이에요. 전날 ${portName(D[0])}에서 1박하면 편해요.`,3); }
   if(!s.fl && r.fly) add("todo","항공을 빼고 짜셨어요","비행기를 따로 준비하셨다면 '항공 포함'을 켜고 시간을 적어 주세요. 그래야 집에서 집까지 검사돼요.",3);
   /* 승선·하선 시간 */
-  if(!s.bt) add("todo","승선 시간을 티켓대로 적어 주세요",`지금은 예시 ${EX.board}로 계산했어요.`,2);
+  if(!s.bo) add("todo","승선 시간을 티켓대로 적어 주세요",`지금은 예시 ${EX.board}로 계산했어요.`,2);
   /* 기항지 */
   let miss=0, tdays=0;
   D.forEach((c,i)=>{ if(!isTourDay(r,i)) return; const P=PORTS[c], tm=(s.tm&&s.tm[i])||["",""], tour=s.tours[i]||"none"; tdays++;
@@ -235,4 +235,4 @@ function icsFor(s,g){
   const enc8=new TextEncoder(); return L.map(l=>{ let o="",n=0; for(const ch of l){ const b=enc8.encode(ch).length; if(n+b>73){ o+="\r\n "; n=1; } o+=ch; n+=b; } return o; }).join("\r\n")+"\r\n";
 }
 /* 한 일행만 담은 링크용 플랜 — 다른 일행 정보와 금액 옵션은 뺀다 */
-function partyPlan(s,i){ const {_id,savedAt,g,req,x,...o}=s; return {...o, x:{}, one:1, g:[parties(s)[i]]}; }
+function partyPlan(s,i){ const {_id,savedAt,g,req,x,bud,bt,...o}=s; return {...o, x:{}, one:1, g:[parties(s)[i]]}; }

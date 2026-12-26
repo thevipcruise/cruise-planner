@@ -279,7 +279,7 @@ function step2(r){
       ${r.days.map((c,i)=>{ const P=c==="-"?null:PORTS[c], tour=isTourDay(r,i), tm=(st.tm&&st.tm[i])||["",""], d=st.dd? ymdLabel(addDays(st.dd,i)):(i+1)+"일차";
         const ctl=(i>0&&i<last)? `<span class="ctl"><button data-act="up" data-i="${i}" ${i===1?"disabled":""} aria-label="${esc(portName(c))} 앞으로">↑</button><button data-act="down" data-i="${i}" ${i===last-1?"disabled":""} aria-label="${esc(portName(c))} 뒤로">↓</button><button data-act="del" data-i="${i}" aria-label="${esc(portName(c))} 빼기">×</button></span>`:"";
         return `<div class="port"><div class="ph"><div><small>${d}${i===0?" · 배 타는 날":i===last?" · 배에서 내리는 날":""}</small><b>${c==="-"? "바다 위의 날":esc(P.n)}</b></div>${ctl}</div>
-          ${i===0? `<label class="fl">승선 마감 시간 (티켓에 적힌 시간)<input type="time" data-in="bt" value="${st.bt||""}"></label><p class="tiny">안 적으면 보통 권하는 ${EX.board} 도착으로 계산해요.</p>`:""}
+          ${i===0? `<label class="fl">승선 마감 시간 (티켓에 적힌 시간)<input type="time" data-in="bo" value="${st.bo||""}"></label><p class="tiny">안 적으면 보통 권하는 ${EX.board} 도착으로 계산해요.</p>`:""}
           ${i===last? `<label class="fl">배에서 내리는 시간<input type="time" data-in="dt" value="${st.dt||""}"></label><p class="tiny">안 적으면 ${EX.off} 예시로 계산해요.</p>`:""}
           ${P&&i>0&&i<last? `<div class="desc">${esc(P.d)} <em>${NEAR[P.near]}</em></div>`:""}
           ${tour? `<div class="g2"><label>도착<input type="time" data-in="t0" data-i="${i}" value="${tm[0]}"></label><label>돌아오는 마감<input type="time" data-in="t1" data-i="${i}" value="${tm[1]}"></label></div>
@@ -326,6 +326,10 @@ function viewBuild(rid, step, q){
   if(step===2) body=step2(r);
   if(step===3) body=step3(r);
   if(step===4) body=`<div class="box"><h3>있으면 좋은 선택 옵션</h3>${Object.entries(EXTRAS).map(([k,e])=>`<div class="row"><div>${e.n}<small>${e.d}</small></div><button class="toggle ${st.x[k]?"on":""}" data-act="x" data-v="${k}" aria-label="${e.n}"></button></div>`).join("")}</div>
+    <div class="box"><h3>예상 예산 <small class="thin">· 선택 · 상담 때 이 안에서 맞춰 드려요</small></h3>
+      <div class="seg" style="margin-bottom:8px;grid-template-columns:1fr 1fr"><button class="${st.bt!=="t"?"on":""}" data-act="bt" data-v="p">1인 기준</button><button class="${st.bt==="t"?"on":""}" data-act="bt" data-v="t">전체 기준</button></div>
+      <div style="display:flex;align-items:center;gap:8px"><input type="text" inputmode="numeric" maxlength="6" data-in="bud" value="${st.bud||""}" placeholder="예: 300" style="flex:1"><span>만원</span></div>
+      <p id="budHint" class="tiny teal">${budHintHtml()}</p></div>
     <div class="box"><h3>플랜 이름</h3><input type="text" maxlength="30" data-in="nm" value="${esc(st.nm)}" placeholder="예: OO고 32회 동창 크루즈 · 엄마 칠순 크루즈"></div>`;
   if(step===5){ const cs=checkAll(st);
     body=`<div class="box">${checkHead(cs)}<p class="tiny">${cs.some(c=>c.lv==="err")? "빨간 표시는 그대로 두면 배나 비행기를 놓칠 수 있어요. 먼저 고쳐 주세요.":"큰 실수는 없어요. 안 적은 시간은 티켓을 받은 뒤 채워도 돼요."}</p>${checkRows(cs,rid,parties(st).map(partyName))}</div>${entryBox(st)}`; }
@@ -347,6 +351,7 @@ function liveCheck(){
   return `<h3>${esc(partyName(g,openG))} 계산 결과</h3><div class="hhs"><div class="hh"><small>🏠 집에서 나가는 시간</small><b>${whenText(a,no)}</b></div><div class="hh"><small>🏠 집에 도착하는 시간</small><b>${whenText(z,no)}</b></div></div>${checkRows(cs)}`;
 }
 function entryBox(s){ const L=entryList(s); return L.length? `<div class="box"><h3>나라별 준비 서류</h3>${L.map(e=>`<div class="ent"><b>${e.hot?"❗ ":""}${esc(e.t)}</b><p>${esc(e.d)}</p><a href="${e.u}" target="_blank" rel="noopener">공식 누리집 열기 ›</a></div>`).join("")}<p class="tiny">2026년 12월에 확인한 내용이에요. 제도가 자주 바뀌니 출발 한 달 전과 일주일 전에 한 번 더 봐 주세요.</p></div>`:""; }
+function budHintHtml(){ if(!st.bud) return "적어 주시면 그 예산 안에서 객실·항공·투어를 골라 드려요."; const f=budFit(st,calc(st)); return esc(budText(st))+(f? " · "+esc(f.msg):""); }
 function stepper(k,label,sub,min,max){
   return `<div class="row"><div>${label}<small>${sub}</small></div><div class="stepper"><button data-act="dec" data-k="${k}" data-min="${min}" aria-label="${label} 줄이기">−</button><b>${st[k]}</b><button data-act="inc" data-k="${k}" data-max="${max}" aria-label="${label} 늘리기">+</button></div></div>`;
 }
@@ -360,7 +365,8 @@ function bindBuild(rid, step){
   const rerender=()=>{ const y=window.scrollY; viewBuild(rid, step); window.scrollTo(0,y); };
   /* 글자·시간 칸은 화면을 다시 그리지 않고 값만 저장 — 다음 칸으로 넘어갈 때 끊기지 않게 */
   $app.querySelectorAll("[data-in]").forEach(el=>el.onchange=el.oninput=()=>{ const k=el.dataset.in, v=el.value, i=el.dataset.i;
-    if(k==="nm"||k==="bt"||k==="dt") st[k]=v;
+    if(k==="nm"||k==="bo"||k==="dt") st[k]=v;
+    if(k==="bud"){ const n=v.replace(/[^0-9]/g,""); if(n!==v) el.value=n; st.bud=+n||0; document.getElementById("budHint").innerHTML=budHintHtml(); }
     if(k==="t0"||k==="t1"){ st.tm=st.tm||{}; const a=st.tm[i]||["",""]; a[k==="t0"?0:1]=v; st.tm[i]=a; }
     if(k==="dd"){ st.dd=_ymd(v); if(st.dd){ st.m=v.slice(0,7); document.getElementById("ddl").textContent=ymdLabel(v)+"에 타서 "+ymdLabel(addDays(v,nights(rt(st))))+"에 내려요."; $app.querySelectorAll('[data-act=m]').forEach(b=>b.classList.toggle("on",b.dataset.v===st.m)); } }
   });
@@ -375,6 +381,7 @@ function bindBuild(rid, step){
     if(a==="req"){ st.req=st.req||[]; const j=st.req.indexOf(v); if(j>=0) st.req.splice(j,1); else st.req.push(v); }
     if(a==="m"){ st.m=v; if(st.dd&&st.dd.slice(0,7)!==v) st.dd=""; }
     if(a==="cab") st.cab=v;
+    if(a==="bt") st.bt=v;
     if(a==="fl") st.fl=st.fl?0:1;
     if(a==="tour") st.tours[i]=v;
     if(a==="x") st.x[v]=st.x[v]?0:1;
@@ -443,7 +450,7 @@ function viewPlan(shared){
       <h2>${esc(planTitle(s))}</h2>
       <div class="meta">${esc(r.line)} ${esc(r.ship)} · ${s.dd? ymdLabel(s.dd)+" 승선":monthLabel(s.m)} · 총 ${total}일<br>${WHO[s.w].e} ${esc(WHO[s.w].n)} · 성인 ${s.a}${s.k?` · 어린이 ${s.k}`:""} · ${CABINS[s.cab].n}</div>
       <div class="route">${routeLine(r)}</div>
-      <div class="tot"><div><small>총 예상 경비 (참고용 범위)</small><b>${rng(cc.lo,cc.hi)}</b><small>1인 약 ${rng(cc.per[0],cc.per[1])}</small></div><div class="by">크루즈마스터<br>스칼렛</div></div>
+      <div class="tot"><div><small>총 예상 경비 (참고용 범위)</small><b>${rng(cc.lo,cc.hi)}</b><small>1인 약 ${rng(cc.per[0],cc.per[1])}</small>${s.bud? `<small>내 예산 ${esc(budText(s))}</small>`:""}</div><div class="by">크루즈마스터<br>스칼렛</div></div>
     </div>
   </div>
 
@@ -475,6 +482,7 @@ function viewPlan(shared){
   <section class="sec"><h2>예상 경비</h2><p class="lead">${cc.pax}명 기준 · 단위 만원 · 참고용 범위</p>
     <div class="box" style="margin:0"><div class="bud">${cc.items.map(i=>`<div class="bi"><div class="t"><span>${i.name}<small>${esc(i.sub)}</small></span><span>${rng(i.lo,i.hi)}</span></div><div class="b"><span style="width:${Math.max(4,i.hi/maxHi*100)}%"></span></div></div>`).join("")}</div>
     <div class="total"><span>합계</span><b>${rng(cc.lo,cc.hi)}</b></div></div>
+    ${s.bud? `<div class="note" style="margin:12px 0">💰 <b>내 예산</b> ${esc(budText(s))}<br>${esc(budFit(s,cc).msg)}</div>`:""}
     <div class="note" style="margin:12px 0">이 금액은 ${PRICE_BASIS}을 바탕으로 계산한 <b>추정 범위</b>이며 실제 판매가·예약 가능 여부가 아니에요. 환율·출발일·객실 위치·프로모션에 따라 달라지고, 비자·여행자보험·개인 쇼핑은 포함하지 않았어요.</div>
   </section>
   ${footer()}`;
@@ -527,6 +535,7 @@ function summaryText(){
     `· 모임: ${WHO[s.w].n} / 성인 ${s.a}${s.k?`, 어린이 ${s.k}`:""}`, `· 객실: ${CABINS[s.cab].n}`,
     ...((s.req&&s.req.length)? [`· 요청사항: ${s.req.join(", ")}`]:[]),
     `· 항공: ${s.fl? (r.fly? AIRPORTS[s.ap]+" 출발":portName(r.days[0])+"항 교통 포함") : "불필요"} / 호텔: 승선 전 ${s.pre}박, 하선 후 ${s.post}박`,
+    ...(s.bud? [`· 예상 예산: ${budText(s)}`]:[]),
     ...(r.edited? [`· 원하는 기항지: ${r.days.map(portName).join(" → ")}`]:[]),
     ...(gs.length>1? [`· 따로 출발하는 팀: ${gs.map((g,i)=>partyName(g,i)+" "+g.n+"명"+(g.hm?"("+g.hm+")":"")).join(", ")}`]:[]),
     `· 플래너 예상: ${rng(cc.lo,cc.hi)}`, `· 플랜 보기: ${shareUrl()}`].join("\n");
